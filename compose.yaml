@@ -1,0 +1,11 @@
+name: resume-studio
+services:
+  resume:
+    build: .
+    restart: unless-stopped
+    env_file: .env.local
+    ports:
+      - "127.0.0.1:11133:11133"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 11133

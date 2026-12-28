@@ -1,0 +1,7 @@
+.git
+.env*
+node_modules
+.runtime
+site-output.tar.gz
+.DS_Store
+.openai
