@@ -1,15 +1,30 @@
-# jd-resume-studio
+# JD Resume Studio
 
-English · [简体中文](README.md)
+[简体中文](README.md) · **English**
 
-**Resume tailoring workspace with OCR-assisted intake.**
+Tailor a one-page résumé to a job description. The server separates screenshot recognition, experience selection, page layout and Word export.
 
-Try a fictional résumé and job description to explore the document intake and tailoring workflow.
+```mermaid
+flowchart LR
+  A["Job screenshot"] --> B["OCR"] --> C["Matching experience"] --> D["One-page layout"] --> E["Word document"]
+```
 
-## Getting started
+## Check the scripts
 
-See the server and setup scripts. Prepare a synthetic document before trying OCR.
+The server imports `dist/resume-model.js` at startup. That module and the built frontend are missing from this checkout. Use Node.js 24 for a syntax check.
 
-## Project entry point
+```sh
+node --check server.mjs
+node --check scripts/recognize-jd.mjs
+node --check scripts/generate-resume-v2.mjs
+```
 
-[server.mjs](server.mjs)
+Trace a fictional job requirement through the handlers for `/api/parse-jd`, `/api/generate` and `/api/export-word` to see which fields reach the document exporter.
+
+## Usage notes
+
+Restore the matching `dist/` bundle before following the deployment guide. Configure `.env.local` and curl, then run `npm ci`, `npm run setup:ocr` and `npm start`. Syntax checks skip module resolution.
+
+## Files and resources
+
+[server.mjs](server.mjs) · [scripts/recognize-jd.mjs](scripts/recognize-jd.mjs) · [scripts/generate-resume-v2.mjs](scripts/generate-resume-v2.mjs) · [DEPLOY.md](DEPLOY.md)
