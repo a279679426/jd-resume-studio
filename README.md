@@ -1,6 +1,8 @@
 # 简历定制台
 
-**简体中文** · [English](README.en.md)
+**简体中文** · [English](README.en.md) · [项目详情](https://a279679426.github.io/jd-resume-studio.html)
+
+## 怎么从岗位截图提取 JD，挑出匹配的简历经历？
 
 针对一个职位整理简历素材，将岗位截图识别、经历筛选、单页排版与 Word 导出拆成独立步骤。
 

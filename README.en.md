@@ -1,6 +1,8 @@
 # JD Resume Studio
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English** · [Project details](https://a279679426.github.io/en/jd-resume-studio.html)
+
+## How can I use OCR on a job posting to tailor a one-page resume?
 
 Tailor a one-page résumé to a job description. The server separates screenshot recognition, experience selection, page layout and Word export.
 
