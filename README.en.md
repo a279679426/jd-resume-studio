@@ -1,32 +1,31 @@
 # JD Resume Studio
 
-[简体中文](README.md) · **English** · [Project details](https://a279679426.github.io/en/jd-resume-studio.html)
+[简体中文](README.md) · **English** · [Project page](https://a279679426.github.io/en/jd-resume-studio.html)
 
-## How can I use OCR on a job posting to tailor a one-page resume?
+## How can I tailor a one-page resume to a job posting screenshot?
 
-Tailor a one-page résumé to a job description. The server separates screenshot recognition, experience selection, page layout and Word export.
+Read a job posting from a screenshot, check the text and identify evidence in your work history. Preview the layout as you edit, then export Word or print to PDF.
 
-```mermaid
-flowchart LR
-  A["Job screenshot"] --> B["OCR"] --> C["Matching experience"] --> D["One-page layout"] --> E["Word document"]
-```
+### Match each requirement to evidence
 
-## Check the scripts
+If the job asks for data analysis, find a specific analytics project. Explain what you did and how you checked the result. Leave unsupported claims out. Switch templates, review the length and download Word from the top right.
 
-The server imports `dist/resume-model.js` at startup. That module and the built frontend are missing from this checkout. Use Node.js 24 for a syntax check.
+![Match each requirement to evidence](docs/resume.png)
+
+### Try the layout before connecting a model
+
+Edit the sample profile first. Run npm run setup:ocr to prepare OCR language data. For model-assisted rewriting, set DEEPSEEK_API_KEY in a local .env.local and restart. Remove unnecessary personal information before calling an external service.
+
+## Quick start
+
+Node.js 24 · http://127.0.0.1:11133
 
 ```sh
-node --check server.mjs
-node --check scripts/recognize-jd.mjs
-node --check scripts/generate-resume-v2.mjs
+git clone https://github.com/a279679426/jd-resume-studio.git
+cd jd-resume-studio
+npm ci
+npm test
+npm start
 ```
 
-Trace a fictional job requirement through the handlers for `/api/parse-jd`, `/api/generate` and `/api/export-word` to see which fields reach the document exporter.
-
-## Usage notes
-
-Restore the matching `dist/` bundle before following the deployment guide. Configure `.env.local` and curl, then run `npm ci`, `npm run setup:ocr` and `npm start`. Syntax checks skip module resolution.
-
-## Files and resources
-
-[server.mjs](server.mjs) · [scripts/recognize-jd.mjs](scripts/recognize-jd.mjs) · [scripts/generate-resume-v2.mjs](scripts/generate-resume-v2.mjs) · [DEPLOY.md](DEPLOY.md)
+Tested three-stage rewriting and fixed fields with a mock model. Exported and inspected the Word document from the sample resume. Live model calls and real screenshot recognition were not tested.

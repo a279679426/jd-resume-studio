@@ -1,32 +1,31 @@
-# 简历定制台
+# AI 简历生成器 · 岗位定制台
 
 **简体中文** · [English](README.en.md) · [项目详情](https://a279679426.github.io/jd-resume-studio.html)
 
-## 怎么从岗位截图提取 JD，挑出匹配的简历经历？
+## 拿到一张招聘截图，怎么挑出最匹配的经历，做成一页简历？
 
-针对一个职位整理简历素材，将岗位截图识别、经历筛选、单页排版与 Word 导出拆成独立步骤。
+把岗位截图识别成文字，核对职位要求，再从自己的经历里找证据。边改边看单页排版，最后导出 Word，或用浏览器打印成 PDF。
 
-```mermaid
-flowchart LR
-  A["岗位截图"] --> B["OCR 文本"] --> C["经历匹配"] --> D["单页简历"] --> E["Word 文件"]
-```
+### 把岗位要求和经历放在一起核对
 
-## 先检查脚本
+例如岗位强调「数据分析」。先核对截图识别结果，再找到自己负责过的分析平台，写清做了什么、怎么验证。没有依据的数字留空。切换模板、查看篇幅，最后从右上角下载 Word。
 
-当前仓库缺少服务启动时导入的 `dist/resume-model.js` 和前端构建文件。可先用 Node.js 24 检查脚本语法。
+![把岗位要求和经历放在一起核对](docs/resume.png)
+
+### 先试排版，再选择是否接入 AI
+
+示例资料可直接修改。启用截图识别需先运行 npm run setup:ocr 准备语言包。生成定制建议需在本地 .env.local 配置 DEEPSEEK_API_KEY 并重启。使用外部模型前，先去掉不必要的个人信息。
+
+## 快速开始
+
+Node.js 24 · http://127.0.0.1:11133
 
 ```sh
-node --check server.mjs
-node --check scripts/recognize-jd.mjs
-node --check scripts/generate-resume-v2.mjs
+git clone https://github.com/a279679426/jd-resume-studio.git
+cd jd-resume-studio
+npm ci
+npm test
+npm start
 ```
 
-查看 `/api/parse-jd`、`/api/generate` 和 `/api/export-word` 三个处理函数。可以用一份虚构岗位需求追踪字段如何传到导出逻辑。
-
-## 使用说明
-
-补齐匹配的 `dist/` 后，按部署说明配置 `.env.local`、curl 和 OCR 数据，再运行 `npm ci`、`npm run setup:ocr`、`npm start`。语法检查不会加载缺失模块。
-
-## 相关文件
-
-[server.mjs](server.mjs) · [scripts/recognize-jd.mjs](scripts/recognize-jd.mjs) · [scripts/generate-resume-v2.mjs](scripts/generate-resume-v2.mjs) · [DEPLOY.md](DEPLOY.md)
+已用模拟模型检查三阶段改写和固定字段保留，并用虚构履历导出、解包校验 Word 文档。未调用真实模型或识别真实招聘截图。

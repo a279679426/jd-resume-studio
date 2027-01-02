@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>简历定制台｜按岗位生成专业简历</title>
+  <meta name="description" content="粘贴目标岗位 JD，快速生成重点明确、排版专业的岗位定制简历。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4332'/%3E%3Cpath d='M19 14h19l8 8v28H19z' fill='white'/%3E%3Cpath d='M38 14v9h9' fill='none' stroke='%23B7E4C7' stroke-width='3'/%3E%3Cpath d='M25 31h15M25 38h15M25 45h10' stroke='%231B4332' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="简历定制台">
+      <img class="brand-logo" src="./assets/logo.jpg" alt="我们的 logo" width="56" height="56" />
+      <span>简历定制台</span>
+    </a>
+    <div class="header-actions">
+      <span class="api-state" id="apiState"><span class="api-state-dot"></span><span id="apiStateText">正在检测大模型配置</span></span>
+      <span class="save-state" id="saveState"><span class="dot"></span> 已保存到本机</span>
+      <button class="btn btn-ghost" id="resetBtn" type="button">重新填写</button>
+      <div class="download-wrap">
+        <button class="btn btn-dark" id="downloadBtn" type="button" aria-haspopup="menu" aria-expanded="false">下载简历⌄</button>
+        <div class="download-menu" id="downloadMenu" role="menu" hidden>
+          <button id="wordBtn" type="button" role="menuitem"><span class="file-icon word">W</span><span><strong>Word 文档</strong><small>可继续编辑 · .docx</small></span></button>
+          <button id="printBtn" type="button" role="menuitem"><span class="file-icon pdf">P</span><span><strong>PDF 文件</strong><small>保留当前排版</small></span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="editor" aria-label="简历编辑区">
+      <div class="editor-head">
+        <div>
+          <p class="eyebrow">岗位定制简历</p>
+          <h1>让每份简历，都像为这个岗位写的</h1>
+        </div>
+        <div class="progress-pill"><span id="completion">82%</span> 完成度</div>
+      </div>
+
+      <div class="example-tools">
+        <div><strong id="exampleLabel">先看一份完整示例</strong><p id="exampleDescription">不用一次填完所有信息，可以先看排版再逐项修改。</p></div>
+        <div class="example-actions"><button class="btn btn-ghost" id="fillExample" type="button">一键填入示例</button><button class="text-btn" id="restoreOriginal" type="button" hidden>恢复原稿</button></div>
+      </div>
+      <nav class="step-tabs" aria-label="填写步骤">
+        <button class="step-tab active" data-tab="profile" type="button"><span>1</span>个人信息</button>
+        <button class="step-tab" data-tab="experience" type="button"><span>2</span>经历与能力</button>
+        <button class="step-tab" data-tab="job" type="button"><span>3</span>目标岗位</button>
+      </nav>
+
+      <div class="form-panel active" id="panel-profile">
+        <div class="section-title">
+          <div><h2>个人信息</h2><p>招聘方看到你的第一印象</p></div>
+          <span class="status-badge soft">请填写真实信息</span>
+        </div>
+        <div class="form-grid">
+          <label>姓名<input id="name" autocomplete="name" placeholder="请输入真实姓名" /></label>
+          <label>目标职位<input id="role" placeholder="如：高级产品经理" /></label>
+          <label>手机<input id="phone" inputmode="tel" placeholder="请输入手机号" /></label>
+          <label>邮箱<input id="email" inputmode="email" placeholder="请输入邮箱" /></label>
+          <label>所在城市<input id="city" maxlength="26" placeholder="如：上海" /></label>
+          <label>出生年月（选填）<input id="birthDate" type="month" /></label>
+          <label>工作年限<input id="workYears" maxlength="26" placeholder="如：应届毕业生（0年）、5年" /></label>
+          <label>政治面貌（选填）<input id="politicalStatus" maxlength="26" placeholder="如：群众、共青团员、预备党员" /></label>
+          <label class="span-2">个人优势素材<textarea id="summary" rows="4" maxlength="2000" placeholder="填写真实优势、行业领域和代表性成果；新版生成80–100字完整优势描述，显示在简历末尾"></textarea><small class="field-help">完整素材保留在这里；新版正式简历最多 100 字。</small></label>
+        </div>
+        <div class="photo-upload">
+          <div class="photo-thumb" id="photoThumb">证件照</div>
+          <div class="photo-controls"><strong>证件照（选填）</strong><p>上传正面照片，居中裁成 3:4；显示在简历顶部右侧。</p><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="上传证件照" /><button class="text-btn" id="removePhoto" type="button" hidden>移除照片</button><small>支持 JPG / PNG / WebP，最大 8 MB；仅在本机处理。</small></div>
+        </div>
+      </div>
+
+      <div class="form-panel" id="panel-experience">
+        <div class="section-title">
+          <div><h2>工作经历</h2><p>写清在公司中的职责与成果</p></div>
+          <button class="text-btn" id="addExperience" type="button">＋ 添加工作经历</button>
+        </div>
+        <div id="experienceFields"></div>
+        <div class="section-title subsection-title">
+          <div><h2>项目经历</h2><p>可以填写公司项目、个人项目或作品集项目</p></div>
+          <button class="text-btn" id="addProject" type="button">＋ 添加项目</button>
+        </div>
+        <div id="projectFields"></div>
+        <label class="block-label">核心技能
+          <input id="skills" placeholder="如：产品规划、用户研究、SQL（用顿号或逗号分隔）" />
+          <small class="field-help">请只填写本人真实掌握的技能；AI仅按目标岗位重新排序，不会新增技能。</small>
+        </label>
+        <div class="section-title subsection-title">
+          <div><h2>教育背景</h2><p>学校、专业、学历和在校时间均来自本人填写</p></div>
+          <button class="text-btn" id="addEducation" type="button">＋ 添加教育经历</button>
+        </div>
+        <div id="educationFields"></div>
+        <div class="section-title subsection-title">
+          <div><h2>获得荣誉</h2><p>填写真实获得的奖项、证书或表彰</p></div>
+          <button class="text-btn" id="addHonor" type="button">＋ 添加荣誉</button>
+        </div>
+        <div id="honorFields"></div>
+      </div>
+
+      <div class="form-panel" id="panel-job">
+        <div class="section-title">
+          <div><h2>目标岗位</h2><p>粘贴 JD，提取要求并针对性改写</p></div>
+          <span class="status-badge soft">智能匹配</span>
+        </div>
+        <label class="block-label">公司与岗位<input id="jobTitle" placeholder="如：某公司 · 高级产品经理" /></label>
+        <div class="jd-image-box"><div><strong>也可以从岗位截图导入</strong><p>上传招聘页面截图，识别后先确认文字，再填入 JD。</p></div><label class="jd-image-button">上传 JD 图片<input id="jdImageInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="上传 JD 图片" /></label><p id="jdImageStatus" role="status" aria-live="polite">支持 JPG / PNG / WebP，最大 8 MB。</p></div>
+        <label class="block-label">岗位描述 JD<textarea id="jobDescription" rows="12" placeholder="粘贴招聘网站中的完整岗位职责和任职要求"></textarea></label>
+        <div class="keyword-box">
+          <div class="keyword-head"><strong>已识别岗位关键词</strong><span id="matchCount">6 个与你匹配</span></div>
+          <div class="chips" id="keywordChips"></div>
+        </div>
+      </div>
+
+      <div class="optimization-options">
+        <label for="optimizationLevel">AI 专业优化强度</label>
+        <select id="optimizationLevel"><option value="light">轻度润色 · 保留原有结构</option><option value="professional" selected>专业重写 · 全面改写、JD 优先（推荐）</option><option value="advanced">深度重构 · 按岗位重构叙述结构</option></select>
+        <p class="field-help">三档都只使用真实素材，不编造能力或成果，不保证通过招聘筛选。</p>
+      </div>
+      <div class="generate-bar">
+        <div class="generate-note"><span class="spark">✦</span><div><strong>V2 · 一页充实版</strong><small>JD拆解 → 价值点重写 → 招聘视角审查</small></div></div>
+        <button class="btn btn-accent" id="generateBtn" type="button">按 JD 优化简历</button>
+      </div>
+      <section id="optimizationReport" class="optimization-report" aria-label="AI 优化结果" hidden></section>
+    </section>
+
+    <aside class="preview-area" aria-label="简历预览">
+      <div class="preview-toolbar">
+        <div><span class="live-dot"></span>实时预览</div>
+        <div class="template-switch" role="group" aria-label="简历模板">
+          <button class="active" data-template="classic" type="button">经典</button>
+          <button data-template="modern" type="button">现代</button>
+          <button data-template="business" type="button">商务</button>
+          <button data-template="minimal" type="button">极简</button>
+          <button data-template="academic" type="button">学术</button>
+          <button data-template="ats" type="button">ATS 简洁</button>
+        </div>
+      </div>
+      <div class="resume-colors" role="group" aria-label="简历配色">
+        <span>主题色</span>
+        <button type="button" data-color="#1b4332" style="--swatch:#1b4332" aria-label="森林绿"></button>
+        <button type="button" data-color="#245b85" style="--swatch:#245b85" aria-label="商务蓝"></button>
+        <button type="button" data-color="#343b45" style="--swatch:#343b45" aria-label="石墨灰"></button>
+        <button type="button" data-color="#70445d" style="--swatch:#70445d" aria-label="雅致紫"></button>
+        <button type="button" data-color="#88532d" style="--swatch:#88532d" aria-label="暖棕"></button>
+        <label>自选颜色 <input type="color" id="resumeColor" value="#1b4332" aria-label="自选主题颜色" /></label>
+      </div>
+      <div class="match-card">
+        <div class="score-ring" id="scoreRing"><span id="score">86</span></div>
+        <div><strong>岗位匹配度</strong><p id="scoreText">核心能力与目标岗位高度匹配</p></div>
+        <button id="goJob" type="button">查看建议</button>
+      </div>
+      <div class="page-status" id="pageStatus" role="status">A4 · 一页简历</div>
+      <div class="paper-frame" id="paperFrame"><article class="resume-paper" id="resumePaper">
+        <div id="resumeContent">
+        <header class="resume-header">
+          <div class="resume-identity"><h2 id="previewName"></h2><p class="target-role" id="previewRole"></p><div class="personal-meta" id="previewContact"></div></div>
+          <img id="previewPhoto" class="resume-photo" alt="求职者证件照" hidden />
+        </header>
+        <section id="experienceSection">
+          <h3><span>01</span>工作经历</h3>
+          <div id="previewExperience"></div>
+        </section>
+        <section id="projectSection">
+          <h3><span>02</span>项目经历</h3>
+          <div id="previewProjects"></div>
+        </section>
+        <section id="skillsSection">
+          <h3><span>03</span>核心能力</h3>
+          <div class="skill-list" id="previewSkills"></div>
+        </section>
+        <section id="educationSection">
+          <h3><span>04</span>教育背景</h3>
+          <div id="previewEducation"></div>
+        </section>
+        <section id="honorSection"><h3><span>05</span>获得荣誉</h3><div id="previewHonors"></div></section>
+        <section id="summarySection"><h3><span>06</span>个人优势</h3><p class="summary" id="previewSummary"></p></section>
+        </div>
+      </article></div>
+      <p class="privacy-note">🔒 所有内容仅保存在你的浏览器中</p>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="jdReview" aria-labelledby="jdReviewTitle">
+    <div class="jd-dialog-head"><h2 id="jdReviewTitle">确认识别出的岗位文字</h2><button class="text-btn" id="jdReviewClose" type="button" aria-label="关闭识别结果">关闭</button></div>
+    <p class="field-help">可以直接修改识别结果。点击“填入 JD”会替换现有岗位描述。</p>
+    <div class="jd-review-body"><img id="jdImagePreview" alt="上传的岗位截图预览" /><label>识别文字<textarea id="jdRecognizedText" rows="16"></textarea></label></div>
+    <div class="jd-dialog-actions"><button class="btn btn-ghost" id="jdReviewCancel" type="button">取消</button><button class="btn btn-dark" id="jdReviewApply" type="button">填入 JD</button></div>
+  </dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
